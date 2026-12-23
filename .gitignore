@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+data/
+.cache/
+models/*
+!models/.gitkeep
+.kaggle/
+kaggle.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

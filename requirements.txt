@@ -1,0 +1,8 @@
+numpy
+librosa
+scikit-learn
+tensorflow
+kagglehub
+transformers
+torch
+soundfile
