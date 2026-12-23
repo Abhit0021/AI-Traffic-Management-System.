@@ -1,109 +1,104 @@
-# Speech Emotion Recognition
+# AI-Based Predictive and Adaptive Traffic Management System
 
-A deep-learning project for recognizing emotions from speech audio and written text. This repository is based on the uploaded `DL_PBL_FINAL.ipynb` notebook.
+An academic prototype that detects and tracks vehicles in a traffic video using **YOLOv8n + ByteTrack**, creates traffic observations, forecasts demand with scikit-learn, and compares **fixed-time** and **predictive adaptive** signal control in a four-way intersection simulation.
 
-## Project modules
+> **Important:** This is a research/academic simulation. It does not connect to or control real traffic signals. Simulation results are not field measurements.
 
-### Audio emotion recognition
-- Downloads the Kaggle Speech Emotion Recognition English dataset with KaggleHub.
-- Loads WAV audio, using up to 3 seconds starting at 0.5 seconds.
-- Extracts Mel spectrograms and converts them to decibel scale.
-- Uses each WAV file's parent folder name as its emotion label.
-- Encodes labels and creates an 80/20 train/test split.
-- Trains a CNN with two convolution/max-pooling blocks, a 128-unit dense layer, dropout, and softmax output.
-- Evaluates and saves the trained model and emotion labels.
+## Features
 
-### Text emotion recognition
-- Uses Hugging Face model `j-hartmann/emotion-english-distilroberta-base`.
-- Accepts a sentence and prints its predicted emotion and confidence.
-- Type `exit` to stop.
+- Vehicle detection for COCO classes: car, motorcycle, bus and truck.
+- Multi-object tracking with ByteTrack and line-crossing counts.
+- Traffic observation windows and density estimation.
+- `TESTING` mode to run the complete pipeline on an uploaded traffic video.
+- `COLLECTION` mode for periodic camera snapshots and a rolling 48-hour observation dataset.
+- Chronological train/validation/test splitting for forecasting, plus a naive baseline.
+- Four-way intersection logic with non-conflicting North–South and East–West phases.
+- Yellow and all-red clearance intervals.
+- Fixed-time versus predictive adaptive controller comparison using identical simulated arrivals.
+- Dashboard/report and optional self-tests.
 
 ## Repository structure
 
 ```text
-Speech-Emotion-Recognition/
-├── notebooks/
-│   └── DL_PBL_FINAL.ipynb
+AI-Traffic-Management-System/
 ├── src/
-│   ├── audio_emotion.py
-│   └── text_emotion.py
-├── models/
-│   └── .gitkeep
-├── .gitignore
+│   └── traffic_management.py       # Exported Python source code
+├── notebooks/
+│   └── AI_Based_Predictive_Adaptive_Traffic_Management.ipynb  # Full Colab notebook
+├── Dataset/                  # Created by the notebook at runtime
+├── Backups/                  # Created by the notebook at runtime
+├── README.md
 ├── requirements.txt
-├── LICENSE
-└── README.md
+├── .gitignore
+└── LICENSE
 ```
 
-## Requirements
+`Dataset/` and `Backups/` are generated when the notebook runs; they are not committed because they may contain collected observations and large files.
 
-Python 3.10 or 3.11 recommended. An internet connection is needed for the Kaggle dataset and pretrained Hugging Face model.
+## Where is the code?
 
-## Installation
+- **Python source:** [`src/traffic_management.py`](src/traffic_management.py) — executable code cells exported from the notebook in one file.
+- **Full notebook:** [`notebooks/AI_Based_Predictive_Adaptive_Traffic_Management.ipynb`](notebooks/AI_Based_Predictive_Adaptive_Traffic_Management.ipynb) — best way to run the project in Google Colab, including video upload and interactive outputs.
+
+The Python export is provided for browsing and code review. The notebook is the recommended entry point because some workflows use Colab-specific upload/camera and display features.
+
+## Run in Google Colab (recommended)
+
+1. Download or clone this repository.
+2. Open `notebooks/AI_Based_Predictive_Adaptive_Traffic_Management.ipynb` in Google Colab.
+3. Select **Runtime → Run all**.
+4. In the operating-mode cell, select `TESTING`.
+5. When prompted, upload a traffic video (`.mp4`, `.avi`, `.mov`, `.mkv`, `.webm` or `.m4v`).
+6. Let the notebook finish. Review the detection/tracking output, forecasts, controller comparison and final dashboard.
+
+A fixed camera looking down on the road is recommended. A 1–5 minute clip is a practical starting point. You can also set `VIDEO_PATH` in the configuration cell to a video already stored in Google Drive.
+
+## Run locally
+
+The notebook is designed primarily for Google Colab. To run it locally, install the dependencies below, launch Jupyter, and open the notebook:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Speech-Emotion-Recognition.git
-cd Speech-Emotion-Recognition
-python -m venv .venv
+python -m pip install -r requirements.txt
+jupyter lab
 ```
 
-Activate the environment:
+You may need to adapt the notebook's Google Colab upload/camera cells for your local environment. For GPU acceleration, install a PyTorch build compatible with your CUDA setup by following the official PyTorch installation selector.
 
-**Windows**
-```bash
-.venv\Scripts\activate
-```
+## Operating modes
 
-**macOS/Linux**
-```bash
-source .venv/bin/activate
-```
+| Mode | Purpose |
+|---|---|
+| `TESTING` | Upload a video and run the detection-to-control demonstration without requiring previously collected data. |
+| `COLLECTION` | Capture periodic camera snapshots and maintain a rolling 48-hour observation dataset. |
 
-Install packages:
+Colab cannot guarantee uninterrupted 48-hour execution. Runtime timeouts, idle limits and browser/camera availability can interrupt collection. For continuous collection, use an always-on computer or edge device and a suitable camera.
 
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-```
+## Methodology notes and limitations
 
-## Run audio emotion recognition
+- The pretrained YOLO model uses COCO classes. Auto-rickshaws and bicycles are not separate target classes and may be missed or mislabelled.
+- Frame-level visible vehicles, unique tracked vehicles and accumulated detections are different measures; accumulated detections must not be interpreted as unique vehicles.
+- Line-crossing counts can be affected by occlusion and tracking ID switches.
+- The forecasting dataset may be small. The notebook uses chronological splits and compares against a naive next-equals-current baseline; a short dataset does not establish long-term forecasting reliability.
+- For approaches without real video observations, demand can be entered or simulated. Those values are not camera detections.
+- The intersection controller is a simplified model. It assumes two safe phases (North–South and East–West), with yellow and all-red clearance. Turning movements do not have separate phases.
+- Queueing and controller comparison results are simulation estimates, not real-world traffic engineering validation.
 
-```bash
-python src/audio_emotion.py
-```
+## Main technologies
 
-Dataset identifier: `dmitrybabko/speech-emotion-recognition-en`
+- Python
+- Google Colab / Jupyter
+- Ultralytics YOLOv8
+- ByteTrack (`lap`)
+- OpenCV
+- NumPy and pandas
+- scikit-learn
+- Matplotlib
+- joblib
 
-KaggleHub may require Kaggle authentication depending on your environment. Configure Kaggle access if the download is denied. The model is saved to `models/audio_emotion_cnn.keras`, with class names in `models/emotion_classes.npy`.
+## Reproducibility
 
-## Run text emotion recognition
+The notebook installs a pinned Ultralytics version. Traffic video input, runtime hardware, model downloads and stochastic simulation can affect outputs. Record your input video, runtime configuration and random seeds (where applicable) when reporting results.
 
-```bash
-python src/text_emotion.py
-```
+## License
 
-The pretrained model may download automatically on the first run.
-
-## Run the original notebook
-
-Open `notebooks/DL_PBL_FINAL.ipynb` in Google Colab, Jupyter Notebook, or JupyterLab and execute the cells in order. The original uploaded notebook is preserved in this repository.
-
-## Notes and limitations
-
-- The label is inferred from the parent directory name of each WAV file. Verify that this matches the dataset's folder structure.
-- The original notebook uses a random 80/20 split without a fixed seed, so results can vary.
-- The original training configuration is 3 epochs and batch size 32; it is not claimed to be optimal.
-- No accuracy result is hard-coded here. Run training to measure performance in your environment.
-- For stronger evaluation, consider stratified and speaker-independent splits (if speaker IDs are available), plus a confusion matrix and precision/recall/F1.
-- Dataset and pretrained model use are subject to their owners' licenses and terms.
-
-## Technologies
-
-Python, TensorFlow/Keras, Librosa, NumPy, Scikit-learn, KaggleHub, Hugging Face Transformers, PyTorch.
-
-## Future improvements
-
-- Add a web interface for audio upload and text input.
-- Report confusion matrix and class-wise metrics.
-- Compare CNN with other audio architectures.
-- Add speaker-independent evaluation.
+This repository is provided under the MIT License. See [`LICENSE`](LICENSE).

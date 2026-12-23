@@ -1,8 +1,9 @@
+ultralytics==8.4.254
+lap>=0.5.12
 numpy
-librosa
+pandas
+opencv-python
 scikit-learn
-tensorflow
-kagglehub
-transformers
-torch
-soundfile
+matplotlib
+joblib
+jupyter
